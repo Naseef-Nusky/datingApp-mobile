@@ -8,7 +8,6 @@ import InactivityModal from '../components/InactivityModal';
 import IncomingCallManager from '../components/IncomingCallManager';
 import { useInactivity } from '../hooks/useInactivity';
 import useStripePaymentReturn from '../hooks/useStripePaymentReturn';
-import StripePendingBanner from '../components/StripePendingBanner';
 import CreditsBalanceSync from '../components/CreditsBalanceSync';
 import ScrollToTop from './ScrollToTop';
 import MobileAppRoutes from '../routes/mobileRoutes';
@@ -16,7 +15,7 @@ import MobileAppRoutes from '../routes/mobileRoutes';
 export default function MobileAppShell() {
   const location = useLocation();
   const { user } = useAuth();
-  const { confirmPendingManually } = useStripePaymentReturn();
+  useStripePaymentReturn();
 
   useEffect(() => {
     const lang = localStorage.getItem('app_language') || localStorage.getItem('selectedLanguage') || 'en';
@@ -50,13 +49,6 @@ export default function MobileAppShell() {
       <div className="flex-1">
         <MobileAppRoutes />
       </div>
-      {user && (
-        <StripePendingBanner
-          onConfirmPending={(pending) => {
-            confirmPendingManually(pending);
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -120,18 +120,6 @@ export default function useStripePaymentReturn() {
     [runConfirm],
   );
 
-  const confirmPendingManually = useCallback(
-    (pending) => {
-      if (!pending?.sessionId || !pending?.kind) return;
-      console.info('[Stripe] Manual confirm tapped', pending);
-      runConfirm(pending.sessionId, pending.kind, {
-        silentIfNotPaid: false,
-        closeBrowserOnSuccess: true,
-      });
-    },
-    [runConfirm],
-  );
-
   // URL query params (deep link / legacy return)
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -203,5 +191,5 @@ export default function useStripePaymentReturn() {
     };
   }, [tryPendingConfirm]);
 
-  return { confirmPendingManually };
+  return {};
 }
