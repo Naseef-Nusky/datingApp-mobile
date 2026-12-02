@@ -222,19 +222,17 @@ const Profile = () => {
       });
 
       socket.on('call-request-error', (data) => {
-        if (handleCallAccessDenied(data)) {
-          setOutgoingCall(null);
-          outgoingCallRef.current = null;
-          setShowVideoCall(false);
-          setShowVoiceCall(false);
-          return;
-        }
-        const msg = data?.message || 'Call could not be started.';
-        alert(msg);
         setOutgoingCall(null);
         outgoingCallRef.current = null;
         setShowVideoCall(false);
         setShowVoiceCall(false);
+        if (String(data?.code || '').toUpperCase() === 'AI_COMPANION_NO_CALL') {
+          setShowEmailComposer(false);
+          setShowChat(true);
+          return;
+        }
+        if (handleCallAccessDenied(data)) return;
+        alert(data?.message || 'Call could not be started.');
       });
 
       // Listen for call rejected
@@ -741,7 +739,31 @@ const Profile = () => {
     setShowChat(false);
   };
 
+  const isAiProfile = Boolean(profile?.isAiCompanion || profile?.user?.isAiCompanion);
+
+  /** AI companions: no live A/V — open chat and let the companion reply about callbacks. */
+  const openAiChatForCallAttempt = (callType) => {
+    setShowEmailComposer(false);
+    setShowChat(true);
+    setOutgoingCall(null);
+    outgoingCallRef.current = null;
+    setShowVideoCall(false);
+    setShowVoiceCall(false);
+    if (socketRef.current?.connected && user?.id && id) {
+      socketRef.current.emit('call-request', {
+        callerId: String(user.id),
+        receiverId: String(id),
+        callType,
+        channelName: `ai-no-call-${user.id}-${id}`,
+      });
+    }
+  };
+
   const handleVideoCall = async () => {
+    if (isAiProfile) {
+      openAiChatForCallAttempt('video');
+      return;
+    }
     if (!(await ensureCanStartCall('video'))) return;
     try {
       // Create channel name BEFORE emitting call request (must match receiver's channel name)
@@ -800,6 +822,10 @@ const Profile = () => {
   };
 
   const handleAudioCall = async () => {
+    if (isAiProfile) {
+      openAiChatForCallAttempt('voice');
+      return;
+    }
     if (!(await ensureCanStartCall('voice'))) return;
     try {
       // Create channel name BEFORE emitting call request (must match receiver's channel name)
@@ -987,6 +1013,11 @@ const Profile = () => {
                     )}
                     {profile.user?.isVerified && (
                       <VerifiedBadge className="flex-shrink-0" size="lg" />
+                    )}
+                    {(profile.isAiCompanion || profile.user?.isAiCompanion) && (
+                      <span className="flex-shrink-0 text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-500/90 text-white">
+                        AI companion
+                      </span>
                     )}
                     <h1 className="text-base sm:text-xl lg:text-3xl font-bold text-white">
                       , {profile.age}

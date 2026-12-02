@@ -838,11 +838,16 @@ const Dashboard = () => {
 
                   {/* Text/content section */}
                   <div className="flex-1 flex flex-col p-2 sm:p-3 lg:p-4">
-                    <div className="flex items-center justify-between mb-1">
-                      <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-gray-900 truncate">
+                    <div className="flex items-center justify-between mb-1 gap-1">
+                      <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-gray-900 truncate min-w-0">
                         {profile.firstName} {profile.lastName ? profile.lastName : ''}, {profile.age}
                       </h3>
-                      <div className="flex items-center space-x-1">
+                      <div className="flex items-center space-x-1 shrink-0">
+                        {(profile.isAiCompanion || profile.user?.isAiCompanion) && (
+                          <span className="text-[9px] sm:text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-800 whitespace-nowrap">
+                            AI
+                          </span>
+                        )}
                         {videoCount > 0 && (
                           <FaVideo className="text-teal-500 text-xs sm:text-sm flex-shrink-0" />
                         )}

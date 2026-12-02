@@ -24,6 +24,10 @@ export function useInsufficientCreditsHandler() {
 
   const openCreditsAccessModal = useCallback((payload = {}, refillOptions = {}) => {
     const code = String(payload.code || '').toUpperCase();
+    // AI companions never take live calls — chat handles the reply; don't open upgrade/refill.
+    if (code === 'AI_COMPANION_NO_CALL') {
+      return false;
+    }
     if (code === 'SUBSCRIPTION_REQUIRED') {
       openUpgradeModal();
       return true;
